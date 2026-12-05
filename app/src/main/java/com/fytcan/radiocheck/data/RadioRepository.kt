@@ -100,7 +100,7 @@ object RadioRepository {
 
     fun reconnect() { disconnect(); bind() }
 
-    private val conn = object : ServiceConnection {
+    private val serviceConn = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             if (service == null) return fail("com.syu.ms trả về binder rỗng")
             val desc = runCatching { service.interfaceDescriptor }.getOrNull()
@@ -125,7 +125,7 @@ object RadioRepository {
             return
         }
         _conn.value = Conn.Connecting
-        bound = runCatching { app.bindService(intent, conn, Context.BIND_AUTO_CREATE) }.getOrDefault(false)
+        bound = runCatching { app.bindService(intent, serviceConn, Context.BIND_AUTO_CREATE) }.getOrDefault(false)
         if (!bound) _conn.value = Conn.Failed("bindService tới com.syu.ms thất bại")
     }
 
@@ -146,7 +146,7 @@ object RadioRepository {
                 }
             }
         }
-        if (bound) runCatching { app.unbindService(conn) }
+        if (bound) runCatching { app.unbindService(serviceConn) }
         bound = false
         toolkit = null
         synchronized(modules) { modules.clear(); callbacks.clear() }
